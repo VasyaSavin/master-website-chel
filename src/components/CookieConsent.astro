@@ -1,0 +1,139 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<div
+  id="cookie-banner"
+  data-testid="cookie-banner"
+  class="cookie-banner"
+  role="region"
+  aria-label="Согласие на использование cookie"
+  hidden
+>
+  <div
+    class="cookie-banner__inner container-xl d-flex flex-column flex-md-row align-items-md-center gap-3"
+  >
+    <p class="cookie-banner__text mb-0 flex-grow-1">
+      Мы используем технические cookie, необходимые для работы сайта, и аналитические cookie (в том
+      числе Яндекс.Метрика), чтобы улучшать его работу. Аналитические cookie подключаются только с
+      вашего согласия. <a href={`${base}cookies/`} class="cookie-banner__link"
+        >Политика использования cookie</a
+      > и <a href={`${base}privacy/`} class="cookie-banner__link"
+        >Политика обработки персональных данных</a
+      >.
+    </p>
+    <div class="cookie-banner__actions d-flex gap-2 flex-shrink-0">
+      <button
+        type="button"
+        id="cookie-accept"
+        data-testid="cookie-accept"
+        class="btn btn-primary"
+        aria-label="Принять использование cookie">Принять</button
+      >
+      <button
+        type="button"
+        id="cookie-reject"
+        data-testid="cookie-reject"
+        class="btn btn-outline-secondary"
+        aria-label="Отклонить использование cookie">Отклонить</button
+      >
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var STORAGE_KEY = 'cookieConsent';
+
+    function readConsent() {
+      try {
+        return localStorage.getItem(STORAGE_KEY);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeConsent(value) {
+      try {
+        localStorage.setItem(STORAGE_KEY, value);
+      } catch (e) {
+        /* приватный режим: хранилище недоступно */
+      }
+    }
+
+    function hideBanner() {
+      var banner = document.getElementById('cookie-banner');
+      if (banner) banner.hidden = true;
+    }
+
+    if (readConsent()) return;
+
+    var banner = document.getElementById('cookie-banner');
+    if (!banner) return;
+    banner.hidden = false;
+
+    var acceptBtn = document.getElementById('cookie-accept');
+    var rejectBtn = document.getElementById('cookie-reject');
+
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', function () {
+        writeConsent('accepted');
+        hideBanner();
+        if (typeof window.loadAnalytics === 'function') {
+          window.loadAnalytics();
+        }
+      });
+    }
+
+    if (rejectBtn) {
+      rejectBtn.addEventListener('click', function () {
+        writeConsent('rejected');
+        hideBanner();
+      });
+    }
+  })();
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 1rem 0;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.35);
+  }
+
+  .cookie-banner[hidden] {
+    display: none;
+  }
+
+  .cookie-banner__text {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .cookie-banner__link {
+    color: #93c5fd;
+    text-decoration: underline;
+  }
+
+  .cookie-banner__link:hover {
+    color: #bfdbfe;
+  }
+
+  .cookie-banner__actions .btn {
+    white-space: nowrap;
+  }
+
+  /* На мобильных не перекрывать StickyCTA (fixed bottom-right, 60x60, z-index 1000) */
+  @media (max-width: 991.98px) {
+    .cookie-banner {
+      padding-right: 5.5rem;
+      padding-bottom: 1.25rem;
+    }
+  }
+</style>

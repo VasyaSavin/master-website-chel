@@ -28,3 +28,8 @@ test-results/
 playwright-report/
 playwright/.cache/
 blob-report/
+
+# working artefacts
+artefacts/
+
+.kilo
