@@ -1,0 +1,188 @@
+---
+import { legal } from '@/config/legal';
+
+// Замените YOUR_FORM_ID на ваш ID с formspree.io
+const formspreeId = 'YOUR_FORM_ID';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="contact-form py-5 bg-light" id="contact-form" aria-labelledby="form-heading">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="text-center mb-5">
+          <h2 id="form-heading" class="display-5 fw-bold mb-3">Оставьте заявку</h2>
+          <p class="lead text-muted">Перезвоню в течение 15 минут и отвечу на все вопросы</p>
+        </div>
+
+        <!--
+          Логирование факта согласия (требование 152-ФЗ: дата, время, IP):
+          на статическом сайте (GitHub Pages) собственного бэкенда нет, поэтому
+          дату, время и IP каждой отправки фиксирует Formspree в своём дашборде,
+          а скрытые поля ниже добавляют, какие согласия даны и версии документов.
+          Отдельный серверный лог каждого клика по чекбоксу (независимо от отправки)
+          на статическом сайте нереализуем — принято как ограничение.
+        -->
+        <form
+          action={`https://formspree.io/f/${formspreeId}`}
+          method="POST"
+          class="form-card p-4 p-md-5 bg-white rounded-3 shadow-sm"
+          id="contact-form-element"
+        >
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="name" class="form-label">Ваше имя *</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                id="name"
+                name="name"
+                required
+                autocomplete="name"
+                placeholder="Как к вам обращаться?"
+              />
+            </div>
+
+            <div class="col-md-6">
+              <label for="phone" class="form-label">Телефон *</label>
+              <input
+                type="tel"
+                class="form-control form-control-lg"
+                id="phone"
+                name="phone"
+                required
+                autocomplete="tel"
+                placeholder="+7 (___) ___-__-__"
+                pattern="[\+]?[0-9\s\-\(\)]{10,}"
+              />
+            </div>
+
+            <div class="col-12">
+              <label for="service" class="form-label">Какая услуга интересует?</label>
+              <select class="form-select form-select-lg" id="service" name="service">
+                <option value="">Выберите услугу</option>
+                <option value="electric">Электромонтаж</option>
+                <option value="ceiling">Натяжные потолки</option>
+                <option value="tiles">Укладка плитки</option>
+                <option value="other">Другое</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="message" class="form-label">Комментарий</label>
+              <textarea
+                class="form-control"
+                id="message"
+                name="message"
+                rows="4"
+                placeholder="Опишите задачу: площадь, сроки, особенности..."></textarea>
+            </div>
+
+            <!-- Чекбокс 1: согласие на обработку персональных данных (обязательный) -->
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="consent-pd"
+                  data-testid="consent-pd"
+                  name="consent_personal_data"
+                  value="accepted"
+                  required
+                />
+                <label class="form-check-label small" for="consent-pd">
+                  Я даю согласие на обработку моих персональных данных в соответствии с <a
+                    href={`${base}consent-pd/`}>Согласием на обработку персональных данных</a
+                  > и <a href={`${base}privacy/`}>Политикой обработки персональных данных</a>
+                </label>
+              </div>
+            </div>
+
+            <!-- Чекбокс 2: согласие на рекламную рассылку (необязательный) -->
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="consent-ads"
+                  data-testid="consent-ads"
+                  name="consent_advertising"
+                  value="accepted"
+                />
+                <label class="form-check-label small" for="consent-ads">
+                  Я согласен получать рекламные сообщения о товарах, услугах, акциях и специальных
+                  предложениях на указанный адрес электронной почты / номер телефона / в мессенджеры
+                  в соответствии с <a href={`${base}consent-ads/`}
+                    >Согласием на получение рекламных сообщений</a
+                  >
+                </label>
+              </div>
+            </div>
+
+            <!-- Чекбокс 3: принятие условий публичной оферты (обязательный) -->
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="consent-offer"
+                  data-testid="consent-offer"
+                  name="consent_offer"
+                  value="accepted"
+                  required
+                />
+                <label class="form-check-label small" for="consent-offer">
+                  Я ознакомлен и принимаю условия <a href={`${base}offer/`}>Публичной оферты</a> и <a
+                    href={`${base}privacy/`}>Политики обработки персональных данных</a
+                  >
+                </label>
+              </div>
+            </div>
+
+            <!-- Скрытые поля логирования согласий (заполняются JS при отправке) -->
+            <input type="hidden" name="consent_timestamp" id="consent-timestamp" value="" />
+            <input type="hidden" name="consent_page_url" id="consent-page-url" value="" />
+            <input type="hidden" name="consent_doc_versions" id="consent-doc-versions" value="" />
+
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary btn-lg w-100">
+                <i class="bi bi-send me-2"></i>
+                Отправить заявку
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ docVersions: legal.docVersions }}>
+  (function () {
+    var form = document.getElementById('contact-form-element');
+    if (!form) return;
+
+    form.addEventListener('submit', function () {
+      var timestamp = document.getElementById('consent-timestamp');
+      var pageUrl = document.getElementById('consent-page-url');
+      var versionsField = document.getElementById('consent-doc-versions');
+
+      if (timestamp) timestamp.value = new Date().toISOString();
+      if (pageUrl) pageUrl.value = window.location.href;
+      if (versionsField) versionsField.value = JSON.stringify(docVersions);
+    });
+  })();
+</script>
+
+<style>
+  .form-card {
+    border: 1px solid rgba(37, 99, 235, 0.1);
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.15);
+  }
+</style>

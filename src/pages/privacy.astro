@@ -1,0 +1,170 @@
+---
+import LegalLayout from '@/components/LegalLayout.astro';
+import { legal } from '@/config/legal';
+
+const base = import.meta.env.BASE_URL;
+
+const privacySchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Политика обработки персональных данных',
+  description: 'Политика обработки персональных данных пользователей сайта',
+  dateModified: '2026-12-15',
+  inLanguage: 'ru-RU',
+  isPartOf: {
+    '@type': 'WebSite',
+    name: 'Мастер по ремонту',
+    url: Astro.url.origin,
+  },
+};
+---
+
+<LegalLayout
+  title="Политика обработки персональных данных — Мастер по ремонту"
+  breadcrumb="Политика конфиденциальности"
+  description="Политика обработки персональных данных пользователей сайта. Информация о сборе, хранении и защите ваших данных."
+  updatedAt={legal.updatedAt}
+  datetime="2026-12-15"
+>
+  <section aria-labelledby="operator-heading" class="mb-5">
+    <h2 id="operator-heading" class="h4 fw-bold mb-3">Оператор персональных данных</h2>
+    <p>
+      Настоящая Политика определяет порядок обработки персональных данных и меры по обеспечению их
+      безопасности, предпринимаемые <span class="placeholder">{legal.status}</span> (далее — Оператор).
+    </p>
+    <address class="fst-normal text-muted">
+      Адрес: <span class="placeholder">{legal.address}</span><br />
+      Email: <a href={`mailto:${legal.email}`}>{legal.email}</a><br />
+      Телефон: <a href={`tel:${legal.phone}`}>{legal.phone}</a>
+    </address>
+  </section>
+
+  <section aria-labelledby="general-heading" class="mb-5">
+    <h2 id="general-heading" class="h4 fw-bold mb-3">1. Общие положения</h2>
+    <ol class="legal-list">
+      <li>
+        Настоящая Политика разработана в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ
+        «О персональных данных» и определяет порядок обработки и меры по обеспечению безопасности
+        персональных данных, предпринимаемые Оператором.
+      </li>
+      <li>
+        Политика применяется ко всей информации, которую Оператор может получить о субъектах
+        персональных данных при использовании сайта.
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="subjects-heading" class="mb-5">
+    <h2 id="subjects-heading" class="h4 fw-bold mb-3">
+      2. Категории субъектов и персональные данные
+    </h2>
+    <p>Оператор обрабатывает персональные данные следующих категорий субъектов:</p>
+    <ul class="legal-list">
+      <li>Пользователи сайта.</li>
+      <li>Клиенты (заказчики услуг по ремонту).</li>
+    </ul>
+    <p class="mt-3">В отношении пользователей сайта Оператор обрабатывает:</p>
+    <ul class="legal-list">
+      <li>Фамилия, имя (или имя, указанное в форме).</li>
+      <li>Номер телефона.</li>
+      <li>Адрес электронной почты.</li>
+      <li>
+        IP-адрес, данные cookie, сведения о браузере и устройстве (собираются автоматически при
+        использовании сайта, в том числе сервисами веб-аналитики).
+      </li>
+    </ul>
+    <p class="text-muted small mt-3">
+      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+      Оператор <strong>не собирает</strong> паспортные данные, номера банковских карт и другую чувствительную
+      информацию.
+    </p>
+  </section>
+
+  <section aria-labelledby="purposes-heading" class="mb-5">
+    <h2 id="purposes-heading" class="h4 fw-bold mb-3">3. Цели обработки</h2>
+    <ul class="legal-list">
+      <li>Обработка обращений и запросов, направленных через форму на сайте.</li>
+      <li>Заключение и исполнение договоров (в том числе купли-продажи).</li>
+      <li>
+        Направления информационных и рекламных сообщений — только при наличии отдельного согласия
+        субъекта.
+      </li>
+      <li>
+        Анализ поведения пользователей на сайте и улучшение его работы (с использованием cookie и
+        аналитических сервисов).
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="legal-basis-heading" class="mb-5">
+    <h2 id="legal-basis-heading" class="h4 fw-bold mb-3">4. Правовые основания</h2>
+    <p>Обработка осуществляется на основании:</p>
+    <ul class="legal-list">
+      <li>Согласия субъекта персональных данных (ст. 6 ч. 1 п. 1 152-ФЗ).</li>
+      <li>Исполнения договора, стороной которого является субъект (ст. 6 ч. 1 п. 5 152-ФЗ).</li>
+      <li>Требований законодательства Российской Федерации.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="retention-heading" class="mb-5">
+    <h2 id="retention-heading" class="h4 fw-bold mb-3">
+      5. Порядок и сроки обработки, хранения и уничтожения
+    </h2>
+    <ol class="legal-list">
+      <li>
+        Обработка включает сбор, запись, систематизацию, накопление, хранение, уточнение,
+        извлечение, использование, передачу (предоставление, доступ), обезличивание, блокирование,
+        удаление, уничтожение.
+      </li>
+      <li>
+        Персональные данные хранятся не дольше, чем этого требуют цели обработки, либо до отзыва
+        согласия субъектом.
+      </li>
+      <li>
+        По достижении целей обработки или при отзыве согласия данные уничтожаются или обезличиваются
+        в срок, не превышающий 30 дней.
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="rights-heading" class="mb-5">
+    <h2 id="rights-heading" class="h4 fw-bold mb-3">6. Права субъекта</h2>
+    <p>В соответствии со ст. 14 152-ФЗ субъект вправе:</p>
+    <ul class="legal-list">
+      <li>Запрашивать информацию об обработке своих персональных данных.</li>
+      <li>Требовать их уточнения, блокирования или уничтожения.</li>
+      <li>Отозвать согласие на обработку персональных данных.</li>
+      <li>Обжаловать действия Оператора в Роскомнадзор или в суд.</li>
+    </ul>
+    <p class="mt-3">
+      Для реализации прав направьте обращение на email: <a href={`mailto:${legal.email}`}
+        >{legal.email}</a
+      >
+      или почтовый адрес: <span class="placeholder">{legal.address}</span>.
+    </p>
+  </section>
+
+  <section aria-labelledby="cookies-heading" class="mb-5">
+    <h2 id="cookies-heading" class="h4 fw-bold mb-3">
+      7. Использование cookie и аналитических сервисов
+    </h2>
+    <ol class="legal-list">
+      <li>Сайт использует технические cookie и сервисы веб-аналитики (Яндекс.Метрика).</li>
+      <li>
+        Аналитические и рекламные cookie, а также соответствующие скрипты подключаются только после
+        получения согласия пользователя через cookie-баннер. Перечень используемых cookie и порядок
+        управления ими приведены в <a href={`${base}cookies/`}>Политике использования cookie</a>.
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="changes-heading" class="mb-5">
+    <h2 id="changes-heading" class="h4 fw-bold mb-3">8. Заключительные положения</h2>
+    <p>
+      Оператор вправе вносить изменения в настоящую Политику. Актуальная редакция всегда доступна по
+      адресу <a href={`${base}privacy/`}>{`${base}privacy/`}</a> на сайте Оператора.
+    </p>
+  </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify(privacySchema, null, 2)} />
+</LegalLayout>

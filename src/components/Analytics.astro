@@ -1,0 +1,91 @@
+---
+const ymId = '111018655'; // ID Яндекс.Метрики
+---
+
+<!-- Аналитика загружается только после согласия пользователя (cookie-баннер) -->
+<script is:inline define:vars={{ ymId }}>
+  (function () {
+    var analyticsLoaded = false;
+
+    function trackClicks() {
+      document.querySelectorAll('a[href^="tel:"]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          if (window.ym) window.ym(ymId, 'reachGoal', 'phone_click');
+        });
+      });
+
+      document.querySelectorAll('a[href*="wa.me"]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          if (window.ym) window.ym(ymId, 'reachGoal', 'whatsapp_click');
+        });
+      });
+
+      var form = document.querySelector('form[action*="formspree"]');
+      if (form) {
+        form.addEventListener('submit', function () {
+          if (window.ym) window.ym(ymId, 'reachGoal', 'form_submit');
+        });
+      }
+    }
+
+    window.loadAnalytics = function () {
+      if (analyticsLoaded) return;
+      analyticsLoaded = true;
+
+      // Яндекс.Метрика
+      (function (m, e, t, r, i, k, a) {
+        m[i] =
+          m[i] ||
+          function () {
+            (m[i].a = m[i].a || []).push(arguments);
+          };
+        m[i].l = 1 * new Date();
+        for (var j = 0; j < document.scripts.length; j++) {
+          if (document.scripts[j].src === r) {
+            return;
+          }
+        }
+        ((k = e.createElement(t)),
+          (a = e.getElementsByTagName(t)[0]),
+          (k.async = 1),
+          (k.src = r),
+          a.parentNode.insertBefore(k, a));
+      })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=' + ymId, 'ym');
+
+      window.ym(ymId, 'init', {
+        ssr: true,
+        webvisor: true,
+        clickmap: true,
+        ecommerce: 'dataLayer',
+        referrer: document.referrer,
+        url: location.href,
+        accurateTrackBounce: true,
+        trackLinks: true,
+      });
+
+      // Отслеживание кликов (телефон, WhatsApp, отправка формы)
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', trackClicks);
+      } else {
+        trackClicks();
+      }
+    };
+
+    // Загружаем аналитику, только если пользователь уже дал согласие
+    var consent = null;
+    try {
+      consent = localStorage.getItem('cookieConsent');
+    } catch (e) {
+      /* приватный режим: хранилище недоступно — аналитику не грузим */
+    }
+    if (consent === 'accepted') {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          window.loadAnalytics();
+        });
+      } else {
+        window.loadAnalytics();
+      }
+    }
+  })();
+</script>

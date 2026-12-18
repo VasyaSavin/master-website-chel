@@ -1,0 +1,64 @@
+---
+import LegalLayout from '@/components/LegalLayout.astro';
+import { legal } from '@/config/legal';
+
+const consentSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Согласие на получение рекламных сообщений',
+  description:
+    'Согласие пользователя на получение рекламных сообщений в соответствии со ст. 18 38-ФЗ',
+  dateModified: '2026-12-15',
+  inLanguage: 'ru-RU',
+  isPartOf: {
+    '@type': 'WebSite',
+    name: 'Мастер по ремонту',
+    url: Astro.url.origin,
+  },
+};
+---
+
+<LegalLayout
+  title="Согласие на получение рекламных сообщений — Мастер по ремонту"
+  breadcrumb="Согласие на рекламную рассылку"
+  description="Согласие пользователя на получение рекламных сообщений в соответствии со ст. 18 Федерального закона № 38-ФЗ «О рекламе»"
+  updatedAt={legal.updatedAt}
+  datetime="2026-12-15"
+>
+  <section aria-labelledby="intro-heading" class="mb-5">
+    <p>
+      Я, [ФИО / имя], даю согласие <span class="placeholder">{legal.status}</span> на получение рекламных
+      и информационно-рекламных сообщений.
+    </p>
+  </section>
+
+  <section aria-labelledby="channels-heading" class="mb-5">
+    <h2 id="channels-heading" class="h4 fw-bold mb-3">1. Каналы рассылки</h2>
+    <ul class="legal-list">
+      <li>Электронная почта.</li>
+      <li>SMS.</li>
+      <li>Мессенджеры (Telegram, WhatsApp).</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="messages-heading" class="mb-5">
+    <h2 id="messages-heading" class="h4 fw-bold mb-3">2. Характер сообщений</h2>
+    <p>Акции, скидки, анонсы новых товаров и услуг, подборки, специальные предложения.</p>
+  </section>
+
+  <section aria-labelledby="revocation-heading" class="mb-5">
+    <h2 id="revocation-heading" class="h4 fw-bold mb-3">3. Срок действия и отзыв</h2>
+    <p>
+      Согласие действует до его отзыва. Я вправе в любой момент отказаться от получения рекламных
+      сообщений, направив уведомление на <a href={`mailto:${legal.email}`}>{legal.email}</a> или воспользовавшись
+      ссылкой «отписаться», содержащейся в каждом сообщении.
+    </p>
+  </section>
+
+  <section aria-labelledby="confirmation-heading" class="mb-5">
+    <h2 id="confirmation-heading" class="h4 fw-bold mb-3">4. Подтверждение</h2>
+    <p>Подтверждаю, что указанные мной контактные данные принадлежат мне.</p>
+  </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify(consentSchema, null, 2)} />
+</LegalLayout>
