@@ -1,28 +1,31 @@
 ---
 import LegalLayout from '@/components/LegalLayout.astro';
 import { legal } from '@/config/legal';
+import { seo } from '@/config/seo';
+import { site } from '@/config/site';
+import { formatDateShort } from '@/utils/format';
 
 const cookiesSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: 'Политика использования cookie',
   description: 'Политика использования cookie-файлов на сайте',
-  dateModified: '2026-12-15',
+  dateModified: legal.publishedAt,
   inLanguage: 'ru-RU',
   isPartOf: {
     '@type': 'WebSite',
-    name: 'Мастер по ремонту',
+    name: site.siteName,
     url: Astro.url.origin,
   },
 };
 ---
 
 <LegalLayout
-  title="Политика использования cookie — Мастер по ремонту"
+  title={seo.legal.cookies.title}
   breadcrumb="Политика использования cookie"
-  description="Политика использования cookie-файлов на сайте. Информация о типах cookie и порядке управления ими."
-  updatedAt={legal.updatedAt}
-  datetime="2026-12-15"
+  description={seo.legal.cookies.description}
+  updatedAt={formatDateShort(legal.publishedAt)}
+  datetime={legal.publishedAt}
 >
   <section aria-labelledby="what-heading" class="mb-5">
     <h2 id="what-heading" class="h4 fw-bold mb-3">1. Что такое cookie</h2>

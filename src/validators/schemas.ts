@@ -33,6 +33,11 @@ const dateString = z
 // Непустая строка после обрезки пробелов (для nullable полей)
 const nonEmptyString = z.string().trim().min(1, '❌ Поле не может быть пустым');
 
+// Время в формате ЧЧ:ММ (00:00–23:59)
+const timeString = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, '❌ Время должно быть в формате ЧЧ:ММ (например, 09:00)');
+
 // ═══════════════════════════════════════════════════════════
 // 1. Схема для contacts.json
 // ═══════════════════════════════════════════════════════════
@@ -69,7 +74,11 @@ export const ContactSchema = z.object({
   city_latitude: z.string().regex(/^-?\d+(\.\d+)?$/, '❌ Широта должна быть числом в строке'),
   city_longitude: z.string().regex(/^-?\d+(\.\d+)?$/, '❌ Долгота должна быть числом в строке'),
 
-  workingHours: nonEmptyString.min(3, '❌ Часы работы не могут быть пустыми'),
+  openingHours: z.object({
+    daysLabel: nonEmptyString.min(3, '❌ Подпись дней работы не может быть пустой'),
+    opens: timeString,
+    closes: timeString,
+  }),
 
   socialMedia: z.object({
     vk: z.string().url('❌ VK: укажите полный URL').default(''),
@@ -202,6 +211,15 @@ export const TestimonialSchema = z.object({
   photo: testimonialPhotoPath.nullable(), // теперь проще и понятнее
 
   service: z.string().min(3, '❌ Название услуги в отзыве слишком короткое'),
+
+  rating: z
+    .number({
+      message: '❌ Оценка должна быть числом (без кавычек)',
+    })
+    .int('❌ Оценка должна быть целым числом')
+    .min(1, '❌ Минимальная оценка — 1')
+    .max(5, '❌ Максимальная оценка — 5')
+    .default(5),
 });
 
 export const TestimonialsArraySchema = z.array(TestimonialSchema);
@@ -265,6 +283,8 @@ export const AboutSchema = z.object({
   title: nonEmptyString.min(2, '❌ Заголовок слишком короткий'),
   subtitle: nonEmptyString.min(2, '❌ Подзаголовок слишком короткий'),
 
+  jobTitle: nonEmptyString.min(3, '❌ Должность слишком короткая'),
+
   photo: nonEmptyString
     .regex(/\.(jpg|jpeg|png|webp)$/i, '❌ Фото должно иметь расширение .jpg, .png или .webp')
     .optional(), // если фото может отсутствовать, но в вашем JSON оно есть — можно оставить обязательным
@@ -280,6 +300,110 @@ export const AboutSchema = z.object({
 });
 
 // ═══════════════════════════════════════════════════════════
+// 8. Схема для site.json (идентичность сайта)
+// ═══════════════════════════════════════════════════════════
+export const SiteSchema = z.object({
+  siteName: nonEmptyString.min(2, '❌ Название сайта слишком короткое'),
+
+  ratingValue: z
+    .number({
+      message: '❌ Рейтинг должен быть числом (без кавычек)',
+    })
+    .min(1, '❌ Минимальный рейтинг — 1')
+    .max(5, '❌ Максимальный рейтинг — 5'),
+
+  reviewCount: z
+    .number({
+      message: '❌ Количество отзывов должно быть числом (без кавычек)',
+    })
+    .int('❌ Количество отзывов должно быть целым числом')
+    .positive('❌ Количество отзывов должно быть положительным'),
+
+  defaultOgImage: z
+    .string()
+    .startsWith('/images/', '❌ Путь к og-изображению должен начинаться с /images/'),
+
+  analytics: z.object({
+    yandexMetrikaId: z.string().regex(/^\d+$/, '❌ ID Яндекс.Метрики — только цифры'),
+  }),
+
+  form: z.object({
+    formspreeId: nonEmptyString,
+  }),
+});
+
+// ═══════════════════════════════════════════════════════════
+// 9. Схема для seo.json (title/description по страницам)
+// ═══════════════════════════════════════════════════════════
+const SeoEntrySchema = z.object({
+  title: nonEmptyString.min(5, '❌ SEO title слишком короткий'),
+  description: nonEmptyString.min(10, '❌ SEO description слишком короткий'),
+});
+
+export const SeoSchema = z.object({
+  home: SeoEntrySchema,
+  services: SeoEntrySchema,
+  portfolio: SeoEntrySchema,
+  about: SeoEntrySchema,
+  error404: SeoEntrySchema,
+  error500: SeoEntrySchema,
+  legal: z.object({
+    privacy: SeoEntrySchema,
+    cookies: SeoEntrySchema,
+    offer: SeoEntrySchema,
+    consentPd: SeoEntrySchema,
+    consentAds: SeoEntrySchema,
+  }),
+});
+
+// ═══════════════════════════════════════════════════════════
+// 10. Схема для advantages.json (преимущества Hero и WhyUs)
+// ═══════════════════════════════════════════════════════════
+const AdvantageItemSchema = z.object({
+  icon: z.string().startsWith('bi-', '❌ Иконка должна начинаться с "bi-" (Bootstrap Icons)'),
+  title: nonEmptyString.min(3, '❌ Заголовок преимущества слишком короткий'),
+  description: nonEmptyString.min(3, '❌ Описание преимущества слишком короткое'),
+});
+
+export const AdvantagesSchema = z.object({
+  hero: z.object({
+    subtitle: nonEmptyString.min(3, '❌ Подзаголовок Hero слишком короткий'),
+    items: z
+      .array(AdvantageItemSchema)
+      .min(1, '❌ В Hero должно быть хотя бы одно преимущество')
+      .max(6, '❌ В Hero максимум 6 преимуществ'),
+  }),
+  whyUs: z.object({
+    heading: nonEmptyString.min(3, '❌ Заголовок блока WhyUs слишком короткий'),
+    subtitle: nonEmptyString.min(3, '❌ Подзаголовок блока WhyUs слишком короткий'),
+    items: z
+      .array(AdvantageItemSchema)
+      .min(1, '❌ В блоке WhyUs должно быть хотя бы одно преимущество')
+      .max(12, '❌ В блоке WhyUs максимум 12 преимуществ'),
+  }),
+});
+
+// ═══════════════════════════════════════════════════════════
+// 11. Схема для legal.json (правовые заглушки и даты)
+// ═══════════════════════════════════════════════════════════
+export const LegalSchema = z.object({
+  status: nonEmptyString,
+  inn: nonEmptyString,
+  address: nonEmptyString,
+  postalCode: nonEmptyString,
+
+  publishedAt: dateString,
+
+  docVersions: z.object({
+    privacy: nonEmptyString,
+    consentPd: nonEmptyString,
+    consentAds: nonEmptyString,
+    offer: nonEmptyString,
+    cookies: nonEmptyString,
+  }),
+});
+
+// ═══════════════════════════════════════════════════════════
 // (Опционально) Экспорт типов для использования в коде
 // ═══════════════════════════════════════════════════════════
 export type Contact = z.infer<typeof ContactSchema>;
@@ -289,3 +413,7 @@ export type Testimonial = z.infer<typeof TestimonialSchema>;
 export type FAQItem = z.infer<typeof FAQItemSchema>;
 export type StatItem = z.infer<typeof StatItemSchema>;
 export type About = z.infer<typeof AboutSchema>;
+export type Site = z.infer<typeof SiteSchema>;
+export type Seo = z.infer<typeof SeoSchema>;
+export type Advantages = z.infer<typeof AdvantagesSchema>;
+export type Legal = z.infer<typeof LegalSchema>;

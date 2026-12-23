@@ -1,6 +1,9 @@
 ---
 import LegalLayout from '@/components/LegalLayout.astro';
 import { legal } from '@/config/legal';
+import { seo } from '@/config/seo';
+import { site } from '@/config/site';
+import { formatDateShort } from '@/utils/format';
 
 const consentSchema = {
   '@context': 'https://schema.org',
@@ -8,22 +11,22 @@ const consentSchema = {
   name: 'Согласие на обработку персональных данных',
   description:
     'Согласие пользователя на обработку персональных данных в соответствии со ст. 9 152-ФЗ',
-  dateModified: '2026-12-15',
+  dateModified: legal.publishedAt,
   inLanguage: 'ru-RU',
   isPartOf: {
     '@type': 'WebSite',
-    name: 'Мастер по ремонту',
+    name: site.siteName,
     url: Astro.url.origin,
   },
 };
 ---
 
 <LegalLayout
-  title="Согласие на обработку персональных данных — Мастер по ремонту"
+  title={seo.legal.consentPd.title}
   breadcrumb="Согласие на обработку персональных данных"
-  description="Согласие пользователя на обработку персональных данных в соответствии со ст. 9 Федерального закона № 152-ФЗ"
-  updatedAt={legal.updatedAt}
-  datetime="2026-12-15"
+  description={seo.legal.consentPd.description}
+  updatedAt={formatDateShort(legal.publishedAt)}
+  datetime={legal.publishedAt}
 >
   <section aria-labelledby="intro-heading" class="mb-5">
     <p>

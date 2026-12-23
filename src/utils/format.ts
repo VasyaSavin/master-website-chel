@@ -35,6 +35,26 @@ export function formatDate(isoDate: string): string {
 }
 
 /**
+ * Форматирует ISO-дату в короткий вид ДД.ММ.ГГГГ
+ * @example formatDateShort('2026-12-15') => "15.12.2026"
+ */
+export function formatDateShort(isoDate: string): string {
+  const date = new Date(isoDate);
+
+  if (isNaN(date.getTime())) {
+    throw new Error(`formatDateShort: некорректная дата "${isoDate}"`);
+  }
+
+  // UTC-компоненты: дата «YYYY-MM-DD» парсится как полночь UTC,
+  // поэтому формат не зависит от часового пояса машины
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const year = date.getUTCFullYear();
+
+  return `${day}.${month}.${year}`;
+}
+
+/**
  * Форматирует длительность работы в человеко-читаемый вид
  * @example formatDuration("5 дней") => "5 дней"
  * @example formatDuration("1 день") => "1 день"

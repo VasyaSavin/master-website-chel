@@ -1,6 +1,9 @@
 ---
 import LegalLayout from '@/components/LegalLayout.astro';
 import { legal } from '@/config/legal';
+import { seo } from '@/config/seo';
+import { site } from '@/config/site';
+import { formatDateShort } from '@/utils/format';
 
 const base = import.meta.env.BASE_URL;
 const siteHost = Astro.site ? new URL(Astro.site).host : Astro.url.host;
@@ -11,22 +14,22 @@ const offerSchema = {
   name: 'Публичная оферта',
   description:
     'Публичная оферта о заключении договора возмездного оказания услуг (выполнения работ по ремонту)',
-  dateModified: '2026-12-15',
+  dateModified: legal.publishedAt,
   inLanguage: 'ru-RU',
   isPartOf: {
     '@type': 'WebSite',
-    name: 'Мастер по ремонту',
+    name: site.siteName,
     url: Astro.url.origin,
   },
 };
 ---
 
 <LegalLayout
-  title="Публичная оферта — Мастер по ремонту"
+  title={seo.legal.offer.title}
   breadcrumb="Публичная оферта"
-  description="Публичная оферта о заключении договора возмездного оказания услуг по ремонту"
-  updatedAt={legal.updatedAt}
-  datetime="2026-12-15"
+  description={seo.legal.offer.description}
+  updatedAt={formatDateShort(legal.publishedAt)}
+  datetime={legal.publishedAt}
   badge="Договорные условия"
 >
   <section aria-labelledby="general-heading" class="mb-5">

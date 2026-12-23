@@ -1,6 +1,6 @@
 // src/utils/format.test.ts
 import { describe, it, expect } from 'vitest';
-import { formatPrice, formatDate, formatDuration, truncate } from './format';
+import { formatPrice, formatDate, formatDateShort, formatDuration, truncate } from './format';
 
 describe('formatPrice', () => {
   it('форматирует обычные цены с пробелами', () => {
@@ -37,6 +37,23 @@ describe('formatDate', () => {
   it('выбрасывает ошибку для некорректных дат', () => {
     expect(() => formatDate('not-a-date')).toThrow('некорректная дата');
     expect(() => formatDate('2024-13-01')).toThrow('некорректная дата');
+  });
+});
+
+describe('formatDateShort', () => {
+  it('превращает ISO-дату в "ДД.ММ.ГГГГ"', () => {
+    expect(formatDateShort('2026-12-15')).toBe('15.12.2026');
+    expect(formatDateShort('2024-01-01')).toBe('01.01.2024');
+    expect(formatDateShort('2023-12-31')).toBe('31.12.2023');
+  });
+
+  it('сохраняет ведущие нули', () => {
+    expect(formatDateShort('2025-05-09')).toBe('09.05.2025');
+  });
+
+  it('выбрасывает ошибку для некорректных дат', () => {
+    expect(() => formatDateShort('not-a-date')).toThrow('некорректная дата');
+    expect(() => formatDateShort('2024-13-01')).toThrow('некорректная дата');
   });
 });
 

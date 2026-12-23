@@ -1,8 +1,10 @@
 ---
 import { legal } from '@/config/legal';
+import { site } from '@/config/site';
+import services from '@/data/services.json';
 
-// Замените YOUR_FORM_ID на ваш ID с formspree.io
-const formspreeId = 'YOUR_FORM_ID';
+// ID формы Formspree — единый источник site.json (замените на свой при необходимости)
+const formspreeId = site.form.formspreeId;
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -62,9 +64,7 @@ const base = import.meta.env.BASE_URL;
               <label for="service" class="form-label">Какая услуга интересует?</label>
               <select class="form-select form-select-lg" id="service" name="service">
                 <option value="">Выберите услугу</option>
-                <option value="electric">Электромонтаж</option>
-                <option value="ceiling">Натяжные потолки</option>
-                <option value="tiles">Укладка плитки</option>
+                {services.map((service) => <option value={service.id}>{service.title}</option>)}
                 <option value="other">Другое</option>
               </select>
             </div>

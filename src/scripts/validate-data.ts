@@ -13,6 +13,10 @@ import {
   FAQArraySchema,
   StatsArraySchema,
   AboutSchema,
+  SiteSchema,
+  SeoSchema,
+  AdvantagesSchema,
+  LegalSchema,
 } from '../validators/schemas.js';
 
 // ═══════════════════════════════════════════════════════════
@@ -34,6 +38,10 @@ interface DataFile {
 
 const filesToValidate: DataFile[] = [
   { filename: 'contacts.json', schema: ContactSchema, label: '📞 Контакты' },
+  { filename: 'site.json', schema: SiteSchema, label: '🏠 Сайт' },
+  { filename: 'seo.json', schema: SeoSchema, label: '🔍 SEO-тексты' },
+  { filename: 'advantages.json', schema: AdvantagesSchema, label: '💪 Преимущества' },
+  { filename: 'legal.json', schema: LegalSchema, label: '⚖️ Правовые данные' },
   { filename: 'services.json', schema: ServicesArraySchema, label: '🔧 Услуги' },
   { filename: 'portfolio.json', schema: PortfolioArraySchema, label: '📸 Портфолио' },
   { filename: 'testimonials.json', schema: TestimonialsArraySchema, label: '⭐ Отзывы' },
@@ -64,6 +72,108 @@ function colorize(text: string, color: keyof typeof COLORS): string {
 // ═══════════════════════════════════════════════════════════
 // Дополнительные бизнес-правила (асинхронные)
 // ═══════════════════════════════════════════════════════════
+
+// Разрешает путь к изображению из JSON в абсолютный путь на диске:
+// '@/images/...' → src/images/..., '/images/...' → public/images/...,
+// «имя-файла.jpg» → src/images/имя-файла.jpg
+function resolveAssetPath(rawPath: string): string {
+  if (rawPath.startsWith('@/')) {
+    return resolve(PROJECT_ROOT, 'src', rawPath.slice(2));
+  }
+  if (rawPath.startsWith('/')) {
+    return resolve(PROJECT_ROOT, 'public', rawPath.slice(1));
+  }
+  return resolve(PROJECT_ROOT, 'src', 'images', rawPath);
+}
+
+// Возвращает предупреждение, если файл изображения отсутствует на диске
+async function assetWarning(
+  jsonFilename: string,
+  fieldPath: string,
+  rawPath: string | null | undefined
+): Promise<string | null> {
+  if (!rawPath) return null;
+  try {
+    await access(resolveAssetPath(rawPath));
+    return null;
+  } catch {
+    return `⚠️ ${jsonFilename}: файл изображения не найден — ${fieldPath} («${rawPath}»). Сайт подставит заглушку, замените файл или исправьте путь.`;
+  }
+}
+
+async function runAssetChecks(): Promise<string[]> {
+  const warnings: string[] = [];
+
+  // services.json: image и gallery
+  try {
+    const services = JSON.parse(await readFile(resolve(DATA_DIR, 'services.json'), 'utf-8'));
+    for (const service of services) {
+      const results = await Promise.all([
+        assetWarning('services.json', `image услуги «${service.id}»`, service.image),
+        ...(Array.isArray(service.gallery)
+          ? service.gallery.map((path: string) =>
+              assetWarning('services.json', `gallery услуги «${service.id}»`, path)
+            )
+          : []),
+      ]);
+      warnings.push(...results.filter((w): w is string => w !== null));
+    }
+  } catch {
+    // Игнорируем, ошибка будет в схеме
+  }
+
+  // portfolio.json: beforeImage и afterImage
+  try {
+    const portfolio = JSON.parse(await readFile(resolve(DATA_DIR, 'portfolio.json'), 'utf-8'));
+    for (const item of portfolio) {
+      const results = await Promise.all([
+        assetWarning('portfolio.json', `beforeImage работы id=${item.id}`, item.beforeImage),
+        assetWarning('portfolio.json', `afterImage работы id=${item.id}`, item.afterImage),
+      ]);
+      warnings.push(...results.filter((w): w is string => w !== null));
+    }
+  } catch {
+    // Игнорируем
+  }
+
+  // about.json: photo
+  try {
+    const about = JSON.parse(await readFile(resolve(DATA_DIR, 'about.json'), 'utf-8'));
+    const warning = await assetWarning('about.json', 'photo', about.photo);
+    if (warning) warnings.push(warning);
+  } catch {
+    // Игнорируем
+  }
+
+  // testimonials.json: photo
+  try {
+    const testimonials = JSON.parse(
+      await readFile(resolve(DATA_DIR, 'testimonials.json'), 'utf-8')
+    );
+    for (const testimonial of testimonials) {
+      const warning = await assetWarning(
+        'testimonials.json',
+        `photo отзыва «${testimonial.name}»`,
+        testimonial.photo
+      );
+      if (warning) warnings.push(warning);
+    }
+  } catch {
+    // Игнорируем
+  }
+
+  // site.json: defaultOgImage
+  try {
+    const site = JSON.parse(await readFile(resolve(DATA_DIR, 'site.json'), 'utf-8'));
+    const warning = await assetWarning('site.json', 'defaultOgImage', site.defaultOgImage);
+    if (warning) warnings.push(warning);
+  } catch {
+    // Игнорируем
+  }
+
+  return warnings;
+}
+
 async function runBusinessRules(): Promise<string[]> {
   const warnings: string[] = [];
 
@@ -219,8 +329,9 @@ async function main() {
     }
   }
 
-  // Бизнес-правила (дополнительные проверки)
-  const warnings = await runBusinessRules();
+  // Бизнес-правила (дополнительные проверки) + наличие файлов ассетов
+  const [rulesWarnings, assetWarnings] = await Promise.all([runBusinessRules(), runAssetChecks()]);
+  const warnings = [...rulesWarnings, ...assetWarnings];
   totalWarnings = warnings.length;
 
   if (warnings.length > 0) {

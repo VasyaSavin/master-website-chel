@@ -9,7 +9,11 @@
   "city_dative_case": "Белорецке",
   "city_longitude": "53.58",
   "city_latitude": "58.24",
-  "workingHours": "Ежедневно с 9:00 до 21:00",
+  "openingHours": {
+    "daysLabel": "Ежедневно",
+    "opens": "09:00",
+    "closes": "21:00"
+  },
   "socialMedia": {
     "vk": "https://vk.com/master_service",
     "instagram": "https://instagram.com/master_service"

@@ -1,6 +1,9 @@
 ---
 import LegalLayout from '@/components/LegalLayout.astro';
 import { legal } from '@/config/legal';
+import { seo } from '@/config/seo';
+import { site } from '@/config/site';
+import { formatDateShort } from '@/utils/format';
 
 const consentSchema = {
   '@context': 'https://schema.org',
@@ -8,22 +11,22 @@ const consentSchema = {
   name: 'Согласие на получение рекламных сообщений',
   description:
     'Согласие пользователя на получение рекламных сообщений в соответствии со ст. 18 38-ФЗ',
-  dateModified: '2026-12-15',
+  dateModified: legal.publishedAt,
   inLanguage: 'ru-RU',
   isPartOf: {
     '@type': 'WebSite',
-    name: 'Мастер по ремонту',
+    name: site.siteName,
     url: Astro.url.origin,
   },
 };
 ---
 
 <LegalLayout
-  title="Согласие на получение рекламных сообщений — Мастер по ремонту"
+  title={seo.legal.consentAds.title}
   breadcrumb="Согласие на рекламную рассылку"
-  description="Согласие пользователя на получение рекламных сообщений в соответствии со ст. 18 Федерального закона № 38-ФЗ «О рекламе»"
-  updatedAt={legal.updatedAt}
-  datetime="2026-12-15"
+  description={seo.legal.consentAds.description}
+  updatedAt={formatDateShort(legal.publishedAt)}
+  datetime={legal.publishedAt}
 >
   <section aria-labelledby="intro-heading" class="mb-5">
     <p>

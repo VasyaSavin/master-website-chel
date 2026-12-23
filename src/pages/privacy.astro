@@ -1,6 +1,9 @@
 ---
 import LegalLayout from '@/components/LegalLayout.astro';
 import { legal } from '@/config/legal';
+import { seo } from '@/config/seo';
+import { site } from '@/config/site';
+import { formatDateShort } from '@/utils/format';
 
 const base = import.meta.env.BASE_URL;
 
@@ -9,22 +12,22 @@ const privacySchema = {
   '@type': 'WebPage',
   name: 'Политика обработки персональных данных',
   description: 'Политика обработки персональных данных пользователей сайта',
-  dateModified: '2026-12-15',
+  dateModified: legal.publishedAt,
   inLanguage: 'ru-RU',
   isPartOf: {
     '@type': 'WebSite',
-    name: 'Мастер по ремонту',
+    name: site.siteName,
     url: Astro.url.origin,
   },
 };
 ---
 
 <LegalLayout
-  title="Политика обработки персональных данных — Мастер по ремонту"
+  title={seo.legal.privacy.title}
   breadcrumb="Политика конфиденциальности"
-  description="Политика обработки персональных данных пользователей сайта. Информация о сборе, хранении и защите ваших данных."
-  updatedAt={legal.updatedAt}
-  datetime="2026-12-15"
+  description={seo.legal.privacy.description}
+  updatedAt={formatDateShort(legal.publishedAt)}
+  datetime={legal.publishedAt}
 >
   <section aria-labelledby="operator-heading" class="mb-5">
     <h2 id="operator-heading" class="h4 fw-bold mb-3">Оператор персональных данных</h2>

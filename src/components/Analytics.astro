@@ -1,5 +1,7 @@
 ---
-const ymId = '111018655'; // ID Яндекс.Метрики
+import { site } from '@/config/site';
+
+const ymId = site.analytics.yandexMetrikaId; // ID Яндекс.Метрики (site.json)
 ---
 
 <!-- Аналитика загружается только после согласия пользователя (cookie-баннер) -->

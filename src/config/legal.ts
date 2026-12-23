@@ -1,23 +1,28 @@
-import contacts from '@/data/contacts.json';
+// src/config/legal.ts
+import rawContacts from '@/data/contacts.json';
+import rawLegal from '@/data/legal.json';
+import { LegalSchema } from '@/validators/schemas';
 
-// TODO: Заполнить реальными реквизитами оператора после получения данных
+// Парсим с проверкой — если невалидно, выбросит ошибку при старте
+const parsed = LegalSchema.safeParse(rawLegal);
+
+if (!parsed.success) {
+  console.error('❌ Ошибка валидации legal.json:');
+  parsed.error.issues.forEach((err) => {
+    console.error(`  ${err.path.join('.')}: ${err.message}`);
+  });
+  throw new Error('Неверная структура legal.json');
+}
+
+// Email и телефон подставляются из contacts.json — единый источник контактов
 export const legal = {
-  status: 'ЮРИДИЧЕСКИЙ СТАТУС И РЕКВИЗИТЫ (заполнить)',
-  inn: 'ИНН (заполнить)',
-  address: 'АДРЕС ДЛЯ ПИСЕМ (заполнить)',
-  email: contacts.email,
-  phone: contacts.phone,
-  updatedAt: '15.12.2026',
-  docVersions: {
-    privacy: '1.0',
-    consentPd: '1.0',
-    consentAds: '1.0',
-    offer: '1.0',
-    cookies: '1.0',
-  },
-} as const;
+  ...parsed.data,
+  email: rawContacts.email,
+  phone: rawContacts.phone,
+};
 
 export const hasPlaceholders =
   legal.status.includes('заполнить') ||
   legal.inn.includes('заполнить') ||
-  legal.address.includes('заполнить');
+  legal.address.includes('заполнить') ||
+  legal.postalCode.includes('заполнить');

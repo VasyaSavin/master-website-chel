@@ -1,0 +1,12 @@
+{
+  "siteName": "Мастер по ремонту",
+  "ratingValue": 4.9,
+  "reviewCount": 47,
+  "defaultOgImage": "/images/og-default.jpg",
+  "analytics": {
+    "yandexMetrikaId": "111018655"
+  },
+  "form": {
+    "formspreeId": "YOUR_FORM_ID"
+  }
+}

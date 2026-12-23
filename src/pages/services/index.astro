@@ -2,9 +2,10 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ServiceCard from '@/components/ServiceCard.astro';
 import services from '@/data/services.json';
+import { seo } from '@/config/seo';
 
-const title = 'Все услуги мастера по ремонту в Москве';
-const description = 'Полный список услуг: электромонтаж, натяжные потолки, укладка плитки. Цены, описание, фото.';
+const title = seo.services.title;
+const description = seo.services.description;
 ---
 
 <BaseLayout title={title} description={description}>
@@ -16,17 +17,19 @@ const description = 'Полный список услуг: электромон�
       </div>
 
       <div class="row g-4">
-        {services.map(service => (
-          <div class="col-md-6 col-lg-4">
-            <ServiceCard 
-              service={service} 
-              showImage={true} 
-              maxFeatures={3} 
-              iconSize="fs-2" 
-              buttonVariant="success"
-            />
-          </div>
-        ))}
+        {
+          services.map((service) => (
+            <div class="col-md-6 col-lg-4">
+              <ServiceCard
+                service={service}
+                showImage={true}
+                maxFeatures={3}
+                iconSize="fs-2"
+                buttonVariant="success"
+              />
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>

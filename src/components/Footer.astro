@@ -2,6 +2,8 @@
 // src/components/Footer.astro
 import type { Contact } from '@/types';
 import { buildPhoneLink, buildWhatsAppUrl, formatPhoneDisplay } from '@/utils/contacts';
+import services from '@/data/services.json';
+import { site } from '@/config/site';
 
 const base = import.meta.env.BASE_URL;
 const sitemapUrl = new URL(`${base}sitemap-index.xml`, Astro.url).href;
@@ -59,12 +61,14 @@ const socialLinks = [
   },
 ];
 
-// Услуги для быстрого доступа
-const serviceLinks = [
-  { href: `${base}services/electric/`, label: 'Электромонтаж' },
-  { href: `${base}services/ceiling/`, label: 'Натяжные потолки' },
-  { href: `${base}services/tiles/`, label: 'Укладка плитки' },
-];
+// Услуги для быстрого доступа (единый источник — services.json)
+const serviceLinks = services.map((service) => ({
+  href: `${base}services/${service.id}/`,
+  label: service.title,
+}));
+
+// Часы работы из структурированных данных contacts.json
+const workingHoursLabel = `${contacts.openingHours.daysLabel} с ${contacts.openingHours.opens} до ${contacts.openingHours.closes}`;
 ---
 
 <footer class="footer" role="contentinfo" aria-labelledby="footer-heading">
@@ -80,7 +84,7 @@ const serviceLinks = [
           <div class="footer__brand">
             <div class="footer__logo">
               <i class="bi bi-tools footer__logo-icon" aria-hidden="true"></i>
-              <span class="footer__logo-text"> Мастер по ремонту </span>
+              <span class="footer__logo-text"> {site.siteName} </span>
             </div>
 
             <p class="footer__description">
@@ -168,7 +172,7 @@ const serviceLinks = [
               <i class="bi bi-clock-fill footer__contact-icon" aria-hidden="true"></i>
               <div class="footer__contact-content">
                 <span class="footer__contact-text">
-                  {contacts.workingHours}
+                  {workingHoursLabel}
                 </span>
                 <span class="footer__contact-label">Без выходных</span>
               </div>
@@ -211,7 +215,8 @@ const serviceLinks = [
         <!-- Копирайт -->
         <div class="col-md-6 text-center text-md-start">
           <p class="footer__copyright">
-            © {currentYear} Мастер по ремонту • {contacts.city}
+            © {currentYear}
+            {site.siteName} • {contacts.city}
           </p>
         </div>
 

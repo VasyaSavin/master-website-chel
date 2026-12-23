@@ -1,20 +1,7 @@
 export type MessengerType = 'whatsapp' | 'telegram' | 'vkontakte';
 
-// export interface Contact {
-//   phone: string;
-//   whatsapp: string;
-//   telegram: string; // может быть username или полная ссылка
-//   vk: string; // полная ссылка на страницу/группу
-//   preferredMessenger?: MessengerType;
-//   email: string;
-//   city: string;
-//   city_dative_case: string;
-//   workingHours: string;
-//   socialMedia: {
-//     vk: string;
-//     instagram: string;
-//   };
-// }
+// Единый источник типов Contact и Testimonial — Zod-схемы в src/validators/schemas.ts
+export type { Contact, Testimonial } from '@/validators/schemas';
 
 export interface Service {
   id: string;
@@ -42,14 +29,6 @@ export interface PortfolioItem {
   duration: string;
   area: string | null;
   tags: string[];
-}
-
-export interface Testimonial {
-  name: string;
-  text: string;
-  date: string;
-  photo: string | null;
-  service: string;
 }
 
 export interface FAQ {
